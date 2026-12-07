@@ -1,33 +1,241 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bancada local para demonstrar o benchmark e o modelo de recomendação.">
-  <title>Bancada de concorrência</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="dark.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demonstração de IA para recomendar primitivas de sincronização a partir de um benchmark real.">
+  <title>IA para sincronização concorrente</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="dark.css">
 </head>
 <body>
-  <header class="topbar"><div><strong>Bancada de concorrência</strong><span>PoC acadêmica · execução local</span></div><nav><a href="#projeto">Projeto</a><a href="#ensaio">Ensaio</a><a href="#historico">Base histórica</a></nav></header>
+  <header class="topbar">
+    <div>
+      <strong>Sincronização IA</strong>
+      <span>MLP + benchmark real em Java</span>
+    </div>
+    <nav>
+      <a href="#projeto">Projeto</a>
+      <a href="#ia">Aplicação da IA</a>
+      <a href="#ensaio">Ensaio</a>
+      <a href="#historico">Base histórica</a>
+    </nav>
+  </header>
+
   <main>
-    <section class="intro" id="projeto"><div class="intro-copy"><p class="overline">GABRIEL ARAGÃO · BRENO MOURA</p><h1>Teste de primitivas<br><em>sob concorrência</em></h1><p class="lead">Esta ferramenta acompanha os slides. Ela executa um cenário curto na máquina, compara três estratégias e mostra se a recomendação do k-NN coincide com o benchmark.</p><div class="signal-strip"><span>Java 21</span><span>TreeMap</span><span>k-NN</span><span>execução local</span></div></div><dl class="facts"><div class="facts-head"><span>AMBIENTE EXPERIMENTAL</span><i></i></div><div><dt>Objeto</dt><dd>TreeMap com 50 mil chaves</dd></div><div><dt>Estratégias</dt><dd>Monitor, ReadWriteLock e StampedLock</dd></div><div><dt>Base do modelo</dt><dd>180 medições · 30 cenários</dd></div><div><dt>Validação</dt><dd>Leave-one-out</dd></div></dl></section>
-    <section class="explanation"><div class="section-number">01</div><h2>Como fizemos</h2><ol><li data-step="01"><strong>Medimos</strong><span>Variamos threads, proporção de leitura e distribuição de chaves.</span></li><li data-step="02"><strong>Rotulamos</strong><span>A maior vazão média definiu a melhor estratégia de cada cenário.</span></li><li data-step="03"><strong>Treinamos</strong><span>O k-NN usa os três cenários históricos mais próximos.</span></li><li data-step="04"><strong>Comparamos</strong><span>A execução abaixo confronta recomendação e medição real.</span></li></ol></section>
+    <section class="intro" id="projeto">
+      <div class="intro-copy">
+        <p class="overline">GABRIEL ARAGÃO · BRENO MOURA</p>
+        <h1>IA aplicada à<br><em>concorrência</em></h1>
+        <p class="lead">
+          Uma rede neural treinada com medições reais recomenda a primitiva de
+          sincronização mais adequada. A bancada compara a previsão da IA com uma
+          execução Java feita agora na máquina.
+        </p>
+        <div class="signal-strip">
+          <span>MLP 7→16→8→3</span>
+          <span>6 características</span>
+          <span>120 cenários</span>
+          <span>LOOCV</span>
+        </div>
+      </div>
+      <dl class="facts">
+        <div class="facts-head"><span>EVIDÊNCIAS DO PROJETO</span><i></i></div>
+        <div><dt>Dados reais</dt><dd>1.080 medições · 22 colunas · 0 erros</dd></div>
+        <div><dt>Estrutura</dt><dd>StripedIntArray · 64 regiões de bloqueio</dd></div>
+        <div><dt>Modelo campeão</dt><dd>Rede Neural MLP com duas camadas ocultas</dd></div>
+        <div><dt>Validação</dt><dd>Leave-One-Out · 120 folds · sem data leakage</dd></div>
+      </dl>
+    </section>
+
+    <section class="explanation" id="ia">
+      <div class="section-number">IA</div>
+      <h2>Onde a Inteligência Artificial está aplicada</h2>
+      <ol>
+        <li data-step="01">
+          <strong>Aprende com dados</strong>
+          <span>O rótulo é a estratégia de maior throughput em cada um dos 120 cenários consolidados.</span>
+        </li>
+        <li data-step="02">
+          <strong>Transforma entradas</strong>
+          <span>StandardScaler normaliza cinco números e OneHotEncoder representa a distribuição de acesso.</span>
+        </li>
+        <li data-step="03">
+          <strong>Executa a MLP</strong>
+          <span>As camadas 7→16→8→3 com ReLU aprendem fronteiras não lineares entre as estratégias.</span>
+        </li>
+        <li data-step="04">
+          <strong>Produz probabilidades</strong>
+          <span>Softmax retorna confiança para Monitor, ReadWriteLock e StampedLock em cada cenário.</span>
+        </li>
+      </ol>
+    </section>
+
     <section class="bench" id="ensaio">
-      <div class="section-title"><div><p class="overline">02 · ENSAIO AO VIVO</p><h2>Executar benchmark real</h2></div><p>O Java cria três TreeMaps equivalentes e mede as estratégias no mesmo cenário. A duração é curta para caber na apresentação.</p></div>
+      <div class="section-title">
+        <div>
+          <p class="overline">02 · INFERÊNCIA + ENSAIO AO VIVO</p>
+          <h2>Altere o cenário e veja a IA reagir</h2>
+        </div>
+        <p>
+          A recomendação é recalculada instantaneamente. Ao executar, o Java mede
+          as mesmas três estratégias para comparar previsão e realidade.
+        </p>
+      </div>
+
       <div class="workspace">
         <form id="benchmark-form" class="controls">
-          <label>Threads<select id="threads"><option>1</option><option>2</option><option>4</option><option selected>8</option><option>12</option></select></label>
-          <label>Leituras<select id="read-ratio"><option value="50">50%</option><option value="80" selected>80%</option><option value="95">95%</option></select></label>
-          <label>Distribuição<select id="distribution"><option value="uniform">Uniforme</option><option value="hotspot">Hotspot</option></select></label>
-          <label>Duração por estratégia<select id="duration"><option value="300">0,3 s</option><option value="600" selected>0,6 s</option><option value="1000">1,0 s</option></select></label>
-          <button id="run-button" type="submit">Executar as três estratégias</button><p class="hint">Requer Java 21. Nenhum dado sai desta máquina.</p>
+          <label>
+            Threads <output id="threads-value">8</output>
+            <input id="threads" type="range" min="1" max="16" step="1" value="8">
+          </label>
+          <label>
+            Leituras <output id="read-ratio-value">80%</output>
+            <input id="read-ratio" type="range" min="20" max="95" step="5" value="80">
+          </label>
+          <label>
+            Distribuição
+            <select id="distribution">
+              <option value="uniform">Uniforme</option>
+              <option value="hotspot">Hotspot</option>
+            </select>
+          </label>
+          <label>
+            Tamanho da operação
+            <select id="operation-span">
+              <option value="1">1 posição · curta</option>
+              <option value="64" selected>64 posições · intermediária</option>
+              <option value="512">512 posições · extensa</option>
+            </select>
+          </label>
+          <label>
+            Duração por estratégia
+            <select id="duration">
+              <option value="300">0,3 s</option>
+              <option value="600" selected>0,6 s</option>
+              <option value="1000">1,0 s</option>
+            </select>
+          </label>
+          <button id="run-button" type="submit">Comparar IA com benchmark</button>
+          <p class="hint">A inferência ocorre no navegador. O ensaio requer JDK 21 e não envia dados para fora da máquina.</p>
         </form>
-        <div class="run-panel" aria-live="polite"><div class="run-status"><span id="status-dot"></span><strong id="status-title">Pronto para executar</strong><span id="elapsed"></span></div><div id="empty-state" class="empty-state">Escolha um cenário e inicie o ensaio.</div><div id="run-results" hidden><div class="comparison-head"><div><span>Recomendação do modelo</span><strong id="model-choice">—</strong></div><div><span>Vencedor medido agora</span><strong id="measured-choice">—</strong></div><div><span>Comparação</span><strong id="agreement">—</strong></div></div><div id="live-bars" class="live-bars"></div><div class="technical-row"><span id="machine-info"></span><span id="scenario-info"></span></div></div><pre id="run-log" class="run-log" hidden></pre></div>
+
+        <div class="run-panel" aria-live="polite">
+          <section class="ai-preview">
+            <div class="ai-preview-head">
+              <div>
+                <span>RECOMENDAÇÃO DA REDE NEURAL</span>
+                <strong id="preview-choice">—</strong>
+              </div>
+              <div>
+                <span>CONFIANÇA SOFTMAX</span>
+                <strong id="preview-confidence">—</strong>
+              </div>
+              <code>MLP 7→16→8→3</code>
+            </div>
+            <div id="probability-bars" class="probability-bars"></div>
+            <p id="preview-explanation" class="ai-explanation"></p>
+            <p id="historical-reference" class="historical-reference"></p>
+          </section>
+
+          <div class="run-status">
+            <span id="status-dot"></span>
+            <strong id="status-title">IA pronta · benchmark ainda não executado</strong>
+            <span id="elapsed"></span>
+          </div>
+          <div id="empty-state" class="empty-state">
+            Mude os controles para explorar a IA ou execute o benchmark real.
+          </div>
+          <div id="run-results" hidden>
+            <div class="comparison-head">
+              <div><span>Recomendação da IA</span><strong id="model-choice">—</strong></div>
+              <div><span>Vencedor medido agora</span><strong id="measured-choice">—</strong></div>
+              <div><span>Comparação</span><strong id="agreement">—</strong></div>
+            </div>
+            <div id="live-bars" class="live-bars"></div>
+            <div class="technical-row">
+              <span id="machine-info"></span>
+              <span id="scenario-info"></span>
+            </div>
+          </div>
+          <pre id="run-log" class="run-log" hidden></pre>
+        </div>
       </div>
     </section>
+
     <section class="history" id="historico">
-      <div class="section-title"><div><p class="overline">03 · BASE HISTÓRICA</p><h2>O que alimenta o modelo</h2></div><p>Os resultados abaixo vêm do CSV coletado anteriormente. Não são gerados pelo ensaio ao vivo.</p></div>
-      <div class="history-summary"><div><strong>80,0%</strong><span>Monitor estático</span></div><div><strong>76,7%</strong><span>k-NN (k = 3)</span></div><div><strong>73,3%</strong><span>Árvore de decisão</span></div><p>O monitor venceu 24 dos 30 cenários. Portanto, o modelo adaptativo ainda não supera o baseline estático; a contribuição da PoC é validar o pipeline experimental.</p></div>
-      <details><summary>Consultar os 30 cenários consolidados</summary><div class="filters"><select id="data-distribution"><option value="all">Todas as distribuições</option><option value="uniform">Uniforme</option><option value="hotspot">Hotspot</option></select><select id="data-winner"><option value="all">Todos os vencedores</option><option value="monitor">Monitor</option><option value="rw_lock">ReadWriteLock</option><option value="stamped_lock">StampedLock</option></select><span id="data-count"></span></div><div class="table-wrap"><table><thead><tr><th>Threads</th><th>Leitura</th><th>Distribuição</th><th>Monitor</th><th>RW lock</th><th>StampedLock</th><th>Vencedor</th></tr></thead><tbody id="data-body"></tbody></table></div></details>
+      <div class="section-title">
+        <div>
+          <p class="overline">03 · BASE HISTÓRICA E VALIDAÇÃO</p>
+          <h2>Dados que alimentam a IA</h2>
+        </div>
+        <p>
+          Os resultados abaixo vêm do CSV real. A mediana de três repetições define
+          o vencedor de cada combinação.
+        </p>
+      </div>
+      <div class="history-summary">
+        <div><strong>68,33%</strong><span>Acurácia LOOCV da MLP</span></div>
+        <div><strong>52,89%</strong><span>Macro F1 da MLP</span></div>
+        <div><strong>2,70%</strong><span>Regret médio da MLP</span></div>
+        <p>
+          A MLP obteve o menor regret entre os modelos avaliados. A aplicação usa
+          exatamente os pesos, biases, scaler e categorias do pipeline treinado no notebook.
+        </p>
+      </div>
+      <details>
+        <summary>Consultar os 120 cenários consolidados</summary>
+        <div class="filters">
+          <select id="data-distribution">
+            <option value="all">Todas as distribuições</option>
+            <option value="uniform">Uniforme</option>
+            <option value="hotspot">Hotspot</option>
+          </select>
+          <select id="data-winner">
+            <option value="all">Todos os vencedores</option>
+            <option value="monitor">Monitor</option>
+            <option value="rw_lock">ReadWriteLock</option>
+            <option value="stamped_lock">StampedLock</option>
+          </select>
+          <select id="data-span">
+            <option value="all">Todos os tamanhos</option>
+            <option value="1">Span 1</option>
+            <option value="64">Span 64</option>
+            <option value="512">Span 512</option>
+          </select>
+          <span id="data-count"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Threads</th>
+                <th>Leitura</th>
+                <th>Distribuição</th>
+                <th>Span</th>
+                <th>Monitor</th>
+                <th>RW lock</th>
+                <th>StampedLock</th>
+                <th>Vencedor</th>
+              </tr>
+            </thead>
+            <tbody id="data-body"></tbody>
+          </table>
+        </div>
+      </details>
     </section>
-    <section class="limits"><strong>Escopo da PoC</strong><span>TreeMap preliminar · um hardware · duas repetições históricas · StampedLock sem leitura otimista</span></section>
-  </main><footer>SENAI CIMATEC · Engenharia de Computação</footer><script src="data.js"></script><script src="app.js"></script>
-</body></html>
+
+    <section class="limits">
+      <strong>Escopo da PoC</strong>
+      <span>StripedIntArray · um hardware · três repetições · MLP validada em 120 folds</span>
+    </section>
+  </main>
+
+  <footer>SENAI CIMATEC · Projeto Prático de Inteligência Artificial</footer>
+  <script src="data.js"></script>
+  <script src="ml-model.js"></script>
+  <script src="ml-inference.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

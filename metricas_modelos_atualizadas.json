@@ -1,0 +1,106 @@
+{
+  "comparativo": [
+    {
+      "Abordagem": "IA: Rede Neural MLP (16, 8)",
+      "Tipo": "Machine Learning",
+      "Acurácia (%)": 68.33,
+      "Macro F1 (%)": 52.89,
+      "Regret Médio (%)": 2.7,
+      "Regret Máximo (%)": 38.84
+    },
+    {
+      "Abordagem": "IA: Árvore de Decisão (max_depth=3)",
+      "Tipo": "Machine Learning",
+      "Acurácia (%)": 63.33,
+      "Macro F1 (%)": 37.63,
+      "Regret Médio (%)": 2.86,
+      "Regret Máximo (%)": 38.84
+    },
+    {
+      "Abordagem": "IA: k-NN Estendido (k=3)",
+      "Tipo": "Machine Learning",
+      "Acurácia (%)": 61.67,
+      "Macro F1 (%)": 47.9,
+      "Regret Médio (%)": 3.04,
+      "Regret Máximo (%)": 29.33
+    },
+    {
+      "Abordagem": "Baseline Estático (monitor)",
+      "Tipo": "Estático",
+      "Acurácia (%)": 64.17,
+      "Macro F1 (%)": 26.06,
+      "Regret Médio (%)": 3.55,
+      "Regret Máximo (%)": 38.84
+    },
+    {
+      "Abordagem": "Baseline Estático (stamped_lock)",
+      "Tipo": "Estático",
+      "Acurácia (%)": 27.5,
+      "Macro F1 (%)": 14.38,
+      "Regret Médio (%)": 7.32,
+      "Regret Máximo (%)": 37.57
+    },
+    {
+      "Abordagem": "Heurística: Limiar de Threads (<=2 monitor)",
+      "Tipo": "Heurística",
+      "Acurácia (%)": 26.67,
+      "Macro F1 (%)": 18.19,
+      "Regret Médio (%)": 23.05,
+      "Regret Máximo (%)": 77.96
+    },
+    {
+      "Abordagem": "Baseline Estático (rw_lock)",
+      "Tipo": "Estático",
+      "Acurácia (%)": 8.33,
+      "Macro F1 (%)": 5.13,
+      "Regret Médio (%)": 26.51,
+      "Regret Máximo (%)": 77.96
+    }
+  ],
+  "modelo_campeao": "IA: Rede Neural MLP (16, 8)",
+  "classes": {
+    "monitor": 77,
+    "stamped_lock": 33,
+    "rw_lock": 10
+  },
+  "features": [
+    "threads",
+    "read_ratio",
+    "hot_access_ratio",
+    "hot_key_ratio",
+    "operation_span",
+    "access_distribution"
+  ],
+  "importancias_arvore": [
+    {
+      "feature": "num__read_ratio",
+      "importancia": 0.42935052057511175
+    },
+    {
+      "feature": "num__operation_span",
+      "importancia": 0.2915220624690133
+    },
+    {
+      "feature": "num__threads",
+      "importancia": 0.23153197818542398
+    },
+    {
+      "feature": "cat__access_distribution_hotspot",
+      "importancia": 0.047595438770451116
+    },
+    {
+      "feature": "num__hot_access_ratio",
+      "importancia": 0.0
+    },
+    {
+      "feature": "num__hot_key_ratio",
+      "importancia": 0.0
+    },
+    {
+      "feature": "cat__access_distribution_uniform",
+      "importancia": 0.0
+    }
+  ],
+  "dados_reais": true,
+  "total_cenarios": 120
+}
