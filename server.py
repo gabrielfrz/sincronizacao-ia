@@ -2,8 +2,11 @@ import json
 import subprocess
 import sys
 import webbrowser
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from time import perf_counter
+from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parent
@@ -57,6 +60,9 @@ class Handler(SimpleHTTPRequestHandler):
                 str(operation_span),
                 str(duration),
             ]
+            execution_id = uuid4().hex[:8].upper()
+            started_at = datetime.now(timezone.utc)
+            started_timer = perf_counter()
             process = subprocess.run(
                 command,
                 cwd=ROOT,
@@ -68,6 +74,15 @@ class Handler(SimpleHTTPRequestHandler):
             if process.returncode:
                 raise RuntimeError(process.stderr.strip() or "Falha no benchmark Java")
             result = json.loads(process.stdout.strip().splitlines()[-1])
+            finished_at = datetime.now(timezone.utc)
+            result["execution"] = {
+                "id": execution_id,
+                "startedAt": started_at.isoformat().replace("+00:00", "Z"),
+                "finishedAt": finished_at.isoformat().replace("+00:00", "Z"),
+                "elapsedMs": round((perf_counter() - started_timer) * 1000),
+                "command": "java LiveBenchmark " + " ".join(command[4:]),
+                "freshRun": True,
+            }
             self.send_json(200, result)
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
             self.send_json(400, {"error": str(error)})

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="dark.css">
+  <link rel="stylesheet" href="terminal.css">
 </head>
 <body>
   <header class="topbar">
@@ -159,7 +160,14 @@
               <span id="scenario-info"></span>
             </div>
           </div>
-          <pre id="run-log" class="run-log" hidden></pre>
+          <section class="terminal-panel" aria-label="Terminal do benchmark">
+            <header class="terminal-head">
+              <span class="terminal-led"></span>
+              <strong>TERMINAL DO BENCHMARK LOCAL</strong>
+              <span id="terminal-state">AGUARDANDO EXECUÇÃO</span>
+            </header>
+            <pre id="run-log" class="run-log">[sistema] Servidor local conectado. Clique em “Comparar IA com benchmark” para iniciar uma execução Java nova.</pre>
+          </section>
         </div>
       </div>
     </section>

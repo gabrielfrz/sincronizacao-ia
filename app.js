@@ -26,6 +26,22 @@ const fmtPercent = (value, digits = 1) =>
     maximumFractionDigits: digits,
   })}%`;
 
+function terminalTime() {
+  const now = new Date();
+  const milliseconds = String(now.getMilliseconds()).padStart(3, "0");
+  return `${now.toLocaleTimeString("pt-BR", { hour12: false })}.${milliseconds}`;
+}
+
+function clearTerminal() {
+  element("#run-log").textContent = "";
+}
+
+function appendTerminal(scope, message) {
+  const log = element("#run-log");
+  log.textContent += `${log.textContent ? "\n" : ""}[${terminalTime()}] [${scope}] ${message}`;
+  log.scrollTop = log.scrollHeight;
+}
+
 function currentInput() {
   return {
     threads: Number(element("#threads").value),
@@ -144,7 +160,8 @@ async function runBenchmark(event) {
   const dot = element("#status-dot");
   const title = element("#status-title");
   const elapsed = element("#elapsed");
-  const log = element("#run-log");
+  const terminal = element(".terminal-panel");
+  const terminalState = element("#terminal-state");
   const input = currentInput();
   const prediction = renderAIPreview();
 
@@ -152,10 +169,29 @@ async function runBenchmark(event) {
   dot.className = "running";
   title.textContent = "Benchmark em execução…";
   elapsed.textContent = "Aguarde";
-  log.hidden = true;
+  terminal.className = "terminal-panel running";
+  terminalState.textContent = "EXECUTANDO AGORA";
+  clearTerminal();
+  appendTerminal(
+    "IA",
+    `MLP recomendou ${names[prediction.predictedClass]} com ${fmtPercent(prediction.confidence)} de confiança.`
+  );
+  appendTerminal(
+    "HTTP",
+    `POST /api/benchmark · ${input.threads} threads · ${Math.round(input.readRatio * 100)}% leitura · ${input.distribution} · span ${input.operationSpan}.`
+  );
+  appendTerminal(
+    "JAVA",
+    `Solicitada uma execução nova das três estratégias, ${input.duration} ms para cada uma.`
+  );
   element("#empty-state").hidden = true;
   element("#run-results").hidden = true;
   const started = performance.now();
+  let waitingSeconds = 0;
+  let waitingTimer = setInterval(() => {
+    waitingSeconds += 1;
+    appendTerminal("JAVA", `Processo ainda em execução · aguardando há ${waitingSeconds} s.`);
+  }, 1000);
 
   try {
     const response = await fetch("/api/benchmark", {
@@ -182,6 +218,24 @@ async function runBenchmark(event) {
       throw new Error(result.error || "Falha na execução");
     }
 
+    clearInterval(waitingTimer);
+    waitingTimer = null;
+    const execution = result.execution || {};
+    appendTerminal(
+      "SERVIDOR",
+      `Execução #${execution.id || "local"} concluída em ${execution.elapsedMs || Math.round(performance.now() - started)} ms.`
+    );
+    if (execution.command) {
+      appendTerminal("COMANDO", `$ ${execution.command}`);
+    }
+    labels.forEach((name) => {
+      const metrics = result.results[name];
+      appendTerminal(
+        "MÉTRICA",
+        `${names[name]} → ${fmt(metrics.throughput)} · P95 ${fmtLatency(metrics.p95LatencyUs)} · ${Number(metrics.operations).toLocaleString("pt-BR")} operações · ${metrics.errors} erros.`
+      );
+    });
+
     const measured = labels.reduce((best, candidate) =>
       result.results[candidate].throughput > result.results[best].throughput
         ? candidate
@@ -199,6 +253,12 @@ async function runBenchmark(event) {
     element("#run-results").hidden = false;
     dot.className = "done";
     title.textContent = "Ensaio concluído";
+    terminal.className = "terminal-panel done";
+    terminalState.textContent = `EXECUÇÃO #${execution.id || "LOCAL"} CONCLUÍDA`;
+    appendTerminal(
+      "RESULTADO",
+      `${names[measured]} venceu o benchmark. Previsão da IA: ${agreed ? "coincidiu" : "divergiu"}.`
+    );
     elapsed.textContent = `${((performance.now() - started) / 1000)
       .toFixed(1)
       .replace(".", ",")} s`;
@@ -206,9 +266,14 @@ async function runBenchmark(event) {
     dot.className = "error";
     title.textContent = "Não foi possível executar";
     elapsed.textContent = "";
-    log.hidden = false;
-    log.textContent = `${error.message}\n\nUse o start.bat para abrir a aplicação completa com o servidor do benchmark.`;
+    terminal.className = "terminal-panel error";
+    terminalState.textContent = "FALHA NA EXECUÇÃO";
+    appendTerminal("ERRO", error.message);
+    appendTerminal("AJUDA", "Use o start.bat para abrir a aplicação completa com o servidor do benchmark.");
   } finally {
+    if (waitingTimer) {
+      clearInterval(waitingTimer);
+    }
     button.disabled = false;
   }
 }
